@@ -1,0 +1,13 @@
+Jira Cloud platform OpenAPI specification
+
+Source: https://dac-static.atlassian.com/cloud/jira/platform/swagger-v3.v3.json
+Documentation: https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/
+Retrieved: 2026-12-12
+Version: 1001.0.0-SNAPSHOT-3a6bfb9ad46b0eafc8a6203b2f1951b8dc56e9f1
+SHA-256: 1b096ebdfd17fffde4a81546906c45d7809ce621ad8b74ea874dc38b615eccf7
+
+The specification identifies its license as Apache 2.0:
+http://www.apache.org/licenses/LICENSE-2.0.html
+The unmodified source snapshot is distributed alongside that license.
+Atlassian's API names and summaries are used in generated documentation.
+This library is not affiliated with or endorsed by Atlassian.
