@@ -15,7 +15,7 @@ Add `jira_ex` to your dependencies:
 ```elixir
 defp deps do
   [
-    {:jira_ex, "~> 0.0.1"}
+    {:jira_ex, "~> 0.0.2"}
   ]
 end
 ```
