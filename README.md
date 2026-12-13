@@ -7,16 +7,15 @@ The separate Jira Software Agile API is not included.
 
 This is a new library, not a drop-in replacement for Jiraffe. Responses and
 request payloads use ordinary string-keyed maps, preserving custom fields.
-The initial release is not yet published to Hex.
 
 ## Installation
 
-For this local checkout:
+Add `jira_ex` to your dependencies:
 
 ```elixir
 defp deps do
   [
-    {:jira_ex, path: "../jira_ex"}
+    {:jira_ex, "~> 0.0.1"}
   ]
 end
 ```
@@ -162,8 +161,48 @@ JiraEx.API.IssueAttachments.add_attachment(client, "DEMO-1",
 ```
 
 Multipart operations automatically include `X-Atlassian-Token: no-check`.
-Downloads preserve binary bodies. Redirects are disabled; use the raw response
-API to inspect a download redirect instead of automatically forwarding credentials.
+
+List an issue's attachments and access metadata or content by ID. Download helpers
+also accept any attachment metadata map containing `"id"`, such as the maps in
+the issue's `fields.attachment` array:
+
+```elixir
+{:ok, attachments} = JiraEx.Attachments.list(client, "DEMO-1")
+{:ok, metadata} = JiraEx.Attachments.get(client, "10001")
+
+{:ok, bytes} = JiraEx.Attachments.download(client, metadata)
+{:ok, "report.pdf"} = JiraEx.Attachments.download_to_file(client, metadata, "report.pdf")
+
+# Replace an existing file only after the download succeeds.
+JiraEx.Attachments.download_to_file(client, "10001", "report.pdf", overwrite: true)
+
+# Range requests return only the requested bytes.
+JiraEx.Attachments.download(client, "10001", headers: [{"range", "bytes=0-1023"}])
+
+# The request starts when the Enumerable is consumed.
+{:ok, chunks} =
+  JiraEx.Attachments.stream(client, metadata, request_options: [receive_timeout: 60_000])
+
+Enum.each(chunks, fn bytes -> IO.binwrite(:stdio, bytes) end)
+```
+
+Downloads request Jira's attachment content endpoint with `redirect=false`, without
+following metadata URLs or forwarding credentials to another host. JSON, archives,
+and binary files remain raw bytes. Unexpected redirects return errors rather than
+being followed. Automatic retries are disabled to prevent replaying streamed bytes.
+
+`download_to_file/4` writes chunks directly to a staging file in the destination
+directory and publishes it only after a successful transfer. The parent directory
+must exist. Existing files are protected by default, including files created during
+the download. Failed transfers remove staging output and leave existing content
+unchanged. HTTP, transport, and filesystem failures return `{:error, %JiraEx.Error{}}`;
+file error causes identify `:operation`, `:path`, and `:reason`.
+
+`stream/3` returns `{:ok, enumerable}` without making a request. Each enumeration
+makes a fresh request in that process. Failures during enumeration raise
+`JiraEx.Error`; stopping early cancels the transfer. This uses Req's mailbox
+streaming, so chunks can arrive faster than they are consumed. For bounded-memory
+file downloads, prefer `download_to_file/4`.
 
 ## Generic requests and errors
 
