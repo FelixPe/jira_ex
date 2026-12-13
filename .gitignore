@@ -2,6 +2,7 @@
 /deps/
 /doc/
 /cover/
+/tmp/
 /priv/plts/
 /.elixir_ls/
 erl_crash.dump
